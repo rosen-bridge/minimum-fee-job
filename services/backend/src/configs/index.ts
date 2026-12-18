@@ -66,6 +66,7 @@ export const BNB = 'bnb';
 export const DOGE = 'doge';
 export const FIRO = 'firo';
 export const HNS = 'hns';
+export const DCR = 'dcr';
 
 export const urls = {
   coinMarketCap: config.get<string>('urls.coinMarketCap'),
@@ -85,6 +86,7 @@ export const urls = {
     reconnectDelay: config.get<number>('urls.firoElectrumX.reconnectDelay'),
   },
   handshakeRpc: config.get<string>('urls.handshakeRpc'),
+  decredDcrdata: config.get<string>('urls.decredDcrdata'),
 };
 
 export const auth = {
@@ -107,6 +109,7 @@ export const feeGuaranteeDuration = new Map<string, number>([
   ['bitcoin-runes', 24 * 6], // 1 day (6 blocks per hour)
   ['firo', 24 * 24], // 1 day (24 blocks per hour)
   ['handshake', 24 * 6], // 1 day (6 blocks per hour)
+  ['decred', 24 * 12], // 1 day (12 blocks per hour)
 ]);
 export const RunningInterval = config.get<number>('interval') * 1000; // seconds to milliseconds
 
@@ -131,11 +134,13 @@ export const minimumFeeConfigs: ConfigInterface = {
   dogeTxSize: config.get<number>('minimumFee.dogeTxSize') ?? 226,
   firoTxSize: config.get<number>('minimumFee.firoTxSize') ?? 226,
   handshakeTxSize: config.get<number>('minimumFee.handshakeTxSize') ?? 226,
+  decredTxSize: config.get<number>('minimumFee.decredTxSize') ?? 253,
   bitcoinRunesTxVSize:
     config.get<number>('minimumFee.bitcoinRunesTxVSize') ?? 383,
   dogeMinUtxo: config.get<number>('minimumFee.dogeMinUtxo') ?? 0.01,
   firoMinUtxo: config.get<number>('minimumFee.firoMinUtxo') ?? 0.005,
   handshakeMinUtxo: config.get<number>('minimumFee.handshakeMinUtxo') ?? 0.001,
+  decredMinUtxo: config.get<number>('minimumFee.decredMinUtxo') ?? 0.0001,
   ethereumAvgGasPricePeriod:
     config.get<number>('minimumFee.ethereumAvgGasPricePeriod') ?? 7200,
   ethereumNetworkFeeMultiplier:

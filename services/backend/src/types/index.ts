@@ -10,6 +10,7 @@ export enum Chains {
   BITCOIN_RUNES = 'bitcoin-runes',
   FIRO = 'firo',
   HANDSHAKE = 'handshake',
+  DECRED = 'decred',
 }
 export const SUPPORTED_CHAINS = Object.values(Chains);
 
@@ -118,6 +119,7 @@ export interface HeightDelays {
   doge: number;
   firo: number;
   handshake: number;
+  decred: number;
 }
 
 export interface FeeParameters {
@@ -163,10 +165,12 @@ export interface ConfigInterface {
   dogeTxSize: number;
   firoTxSize: number;
   handshakeTxSize: number;
+  decredTxSize: number;
   bitcoinRunesTxVSize: number;
   dogeMinUtxo: number;
   firoMinUtxo: number;
   handshakeMinUtxo: number;
+  decredMinUtxo: number;
   ethereumAvgGasPricePeriod: number;
   ethereumNetworkFeeMultiplier: number;
   binanceTxFee: number;

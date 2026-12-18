@@ -16,12 +16,14 @@
     "CHANGELOG.md"
   ],
   "scripts": {
+    "coverage": "npm run test -- --run --coverage",
     "lint": "eslint --fix . && npm run prettify",
     "lint:check": "eslint . --max-warnings=0 && npm run prettify:check",
     "prettify": "prettier --write . --ignore-path ../../.gitignore",
     "prettify:check": "prettier --check . --ignore-path ../../.gitignore",
     "start": "tsx ./src/index.ts",
     "start:dev": "tsx watch ./src/index.ts",
+    "test": "NODE_OPTIONS='--import tsx' vitest",
     "threshold": "tsx ./src/threshold.ts",
     "type-check": "tsc --noEmit",
     "postinstall": "patch-package",
