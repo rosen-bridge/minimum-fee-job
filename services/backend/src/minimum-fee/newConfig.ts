@@ -7,6 +7,7 @@ import {
   ADA,
   BNB,
   BTC,
+  DCR,
   DOGE,
   ERG,
   ETH,
@@ -16,6 +17,7 @@ import {
 } from '../configs';
 import {
   getBitcoinFeeRatio,
+  getDecredFeeRatio,
   getDogeFeeRatio,
   getEthereumFeeHistory,
   getFiroFeeRatio,
@@ -54,6 +56,9 @@ export const generateNewFeeConfig = async (
   logger.debug(`Fetching Handshake fee ratio`);
   const handshakeFeeRatio = await getHandshakeFeeRatio();
 
+  logger.debug(`Fetching Decred fee ratio`);
+  const decredFeeRatio = await getDecredFeeRatio();
+
   logger.debug(
     `Fetching Ethereum fee history (for [${minimumFeeConfigs.ethereumAvgGasPricePeriod}] latest blocks)`,
   );
@@ -87,6 +92,7 @@ export const generateNewFeeConfig = async (
       dogeFeeRatio,
       firoFeeRatio,
       handshakeFeeRatio,
+      decredFeeRatio,
       ethereumNetworkFeeInEther,
     );
     newFeeConfigs.set(token.tokenId, feeConfig);
@@ -106,6 +112,7 @@ export const feeConfigFromPrice = async (
   dogeFeeRatio: number,
   firoFeeRatio: number,
   handshakeFeeRatio: number,
+  decredFeeRatio: number,
   ethereumNetworkFeeInEther: number,
 ): Promise<MinimumFeeConfig> => {
   const getCurrentHeight = (chain: Chains) => {
@@ -395,6 +402,27 @@ export const feeConfigFromPrice = async (
     newFeeConfig.setChainConfig(Chains.HANDSHAKE, handshakeHeight, undefined);
   }
 
+  //  DECRED
+  const decredHeight = getCurrentHeight(Chains.DECRED) + configs.delays.decred;
+  if (chains.includes(Chains.DECRED)) {
+    const decredNetworkFee = getDecredNetworkFee(
+      prices,
+      tokenPrice,
+      tokenDecimal,
+      decredFeeRatio,
+    );
+    const decredFee: ChainFee = {
+      bridgeFee: bridgeFee,
+      networkFee: decredNetworkFee,
+      rsnRatio: rsnRatio,
+      feeRatio: feeRatio,
+      rsnRatioDivisor,
+    };
+    newFeeConfig.setChainConfig(Chains.DECRED, decredHeight, decredFee);
+  } else {
+    newFeeConfig.setChainConfig(Chains.DECRED, decredHeight, undefined);
+  }
+
   return newFeeConfig;
 };
 
@@ -569,6 +597,26 @@ const getHandshakeNetworkFee = (
     Math.ceil(
       (handshakeValue * handshakePrice * 10 ** tokenDecimal) /
         (tokenPrice * 10 ** 6),
+    ),
+  );
+};
+
+const getDecredNetworkFee = (
+  prices: Map<string, number>,
+  tokenPrice: number,
+  tokenDecimal: number,
+  decredFeeRatio: number,
+) => {
+  const decredPrice = prices.get(DCR);
+  if (!decredPrice) throw Error(`Decred price is required`);
+
+  // calculating network fee on Decred (1 DCR = 10^8 atoms)
+  const decredValue =
+    decredFeeRatio * minimumFeeConfigs.decredTxSize +
+    minimumFeeConfigs.decredMinUtxo * 10 ** 8;
+  return BigInt(
+    Math.ceil(
+      (decredValue * decredPrice * 10 ** tokenDecimal) / (tokenPrice * 10 ** 8),
     ),
   );
 };

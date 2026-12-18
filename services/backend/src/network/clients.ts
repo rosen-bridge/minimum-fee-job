@@ -15,6 +15,7 @@ import ergoExplorerClientFactory from '@rosen-clients/ergo-explorer';
 
 import { auth, minimumFeeConfigs, urls } from '../configs';
 import { EvmJsonRpcFeeHistoryResponse } from '../types';
+import { DecredClient } from './decredClient';
 import { HandshakeRpcClient } from './handshakeRpcClient';
 
 const logger = DefaultLogger.getInstance().child(import.meta.url);
@@ -40,6 +41,11 @@ export const firoClient = new ElectrumXSocket(
 const handshakeClient = new HandshakeRpcClient(
   urls.handshakeRpc,
   logger.child('handshakeRpcClient'),
+);
+
+const decredClient = new DecredClient(
+  urls.decredDcrdata,
+  logger.child('decredClient'),
 );
 
 export const getErgoHeight = async (): Promise<number> =>
@@ -70,6 +76,9 @@ export const getFiroHeight = async (): Promise<number> => {
 
 export const getHandshakeHeight = async (): Promise<number> =>
   await handshakeClient.getHeight();
+
+export const getDecredHeight = async (): Promise<number> =>
+  await decredClient.getHeight();
 
 export const getAddressBoxes = async (
   address: string,
@@ -163,6 +172,9 @@ export const getFiroFeeRatio = async (): Promise<number> => {
 
 export const getHandshakeFeeRatio = async (): Promise<number> =>
   await handshakeClient.getFeeRatio();
+
+export const getDecredFeeRatio = async (): Promise<number> =>
+  await decredClient.getFeeRatio();
 
 export const getEthereumFeeHistory =
   async (): Promise<EvmJsonRpcFeeHistoryResponse> => {

@@ -4,6 +4,7 @@
     "outDir": "./dist",
     "baseUrl": ".",
     "forceConsistentCasingInFileNames": true,
+    "types": ["node", "vitest/globals"],
     "paths": {
       "@/configs": ["./src/configs"],
       "@/configs/*": ["./src/configs/*"],
@@ -12,5 +13,6 @@
     }
   },
   "references": [{ "path": "../../packages/token-price-entity" }],
-  "include": ["./**/*.ts"]
+  "include": ["./**/*.ts"],
+  "exclude": ["./vitest.config.ts"]
 }
