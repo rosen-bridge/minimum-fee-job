@@ -2,6 +2,7 @@ urls:
   coinMarketCap: 'https://api.coinmarketcap.com'
   coingecko: 'https://api.coingecko.com'
   spectrum: 'https://api.spectrum.fi'
+  ergExplorer: 'https://api.ergexplorer.com'
   dexHunter: 'https://api-us.dexhunterv3.app'
   ergoExplorer: 'https://api.ergoplatform.com'
   cardanoKoios: 'https://api.koios.rest/api/v1'

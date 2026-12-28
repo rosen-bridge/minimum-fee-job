@@ -1,5 +1,11 @@
 # minimum-fee-job
 
+## 1.5.0
+
+### Minor Changes
+
+- Add ErgExplorer price backend
+
 ## 1.4.0
 
 ### Minor Changes
