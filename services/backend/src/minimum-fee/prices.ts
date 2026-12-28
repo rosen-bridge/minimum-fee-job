@@ -5,6 +5,7 @@ import { DefaultLogger } from '@rosen-bridge/abstract-logger';
 import { fetchPriceFromCoingeckoInUSD } from '../network/fetchPriceFromCoingecko';
 import { fetchPriceFromCoinMarketCapInUSD } from '../network/fetchPriceFromCoinMarketCap';
 import { fetchPriceFromDexHunterInADA } from '../network/fetchPriceFromDexHunter';
+import { fetchPricesFromErgExplorerInERG } from '../network/fetchPriceFromErgExplorer';
 import { fetchPriceFromMinswapInADA } from '../network/fetchPriceFromMinswap';
 import { fetchPriceFromSpectrumInERG } from '../network/fetchPriceFromSpectrum';
 import { TokenHandler } from '../tokenMap/tokenHandler';
@@ -28,6 +29,7 @@ export const getConfigTokenPrices = async (): Promise<PriceFetchResult> => {
   const coingeckoTokens: SupportedTokenConfig[] = [];
   const coinMarketCapTokens: SupportedTokenConfig[] = [];
   const spectrumTokens: SupportedTokenConfig[] = [];
+  const ergExplorerTokens: SupportedTokenConfig[] = [];
   const dexHunterTokens: SupportedTokenConfig[] = [];
   const minswapTokens: SupportedTokenConfig[] = [];
   const duplicateTokens: SupportedTokenConfig[] = [];
@@ -44,6 +46,10 @@ export const getConfigTokenPrices = async (): Promise<PriceFetchResult> => {
       }
       case PriceBackends.Spectrum: {
         spectrumTokens.push(token);
+        break;
+      }
+      case PriceBackends.ErgExplorer: {
+        ergExplorerTokens.push(token);
         break;
       }
       case PriceBackends.DexHunter: {
@@ -135,10 +141,44 @@ export const getConfigTokenPrices = async (): Promise<PriceFetchResult> => {
         fetched = false;
       }
     }
+
+    // fetch price from ergexplorer
+    if (ergExplorerTokens.length > 0) {
+      try {
+        const ergExplorerPrices = await fetchPricesFromErgExplorerInERG();
+        for (const token of ergExplorerTokens) {
+          const priceInErg = ergExplorerPrices.get(token.tokenId);
+          if (!priceInErg) {
+            const errorMsg = `No price found for token [${token.tokenId}]`;
+            logger.error(
+              `Failed to fetch price for [${token.name}] from ErgExplorer: ${errorMsg}`,
+            );
+            errors.set(token.name, errorMsg);
+            fetched = false;
+            continue;
+          }
+          const price = priceInErg * ergPrice;
+          logger.debug(`Price of [${token.name}]: ${price}$`);
+          prices.set(token.tokenId, price);
+        }
+      } catch (error) {
+        const errorMsg = isAxiosError(error)
+          ? extractAxiosErrorMessage(error)
+          : `${error}`;
+        logger.error(`Failed to fetch prices from ErgExplorer: ${errorMsg}`);
+        ergExplorerTokens.forEach((token) => {
+          errors.set(token.name, errorMsg);
+        });
+        fetched = false;
+      }
+    }
   } else {
-    const errorMsg = `Skipped fetching prices from Spectrum due to unavailable [ERG] price.`;
+    const errorMsg = `Skipped fetching prices from Spectrum and ErgExplorer due to unavailable [ERG] price.`;
     logger.error(errorMsg);
     spectrumTokens.forEach((token) => {
+      errors.set(token.name, errorMsg);
+    });
+    ergExplorerTokens.forEach((token) => {
       errors.set(token.name, errorMsg);
     });
     fetched = false;

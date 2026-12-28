@@ -65,6 +65,7 @@ export enum PriceBackends {
   CoinGecko = 'coingecko',
   CoinMarketCap = 'coinmarketcap',
   Spectrum = 'spectrum',
+  ErgExplorer = 'ergexplorer',
   DexHunter = 'dexhunter',
   Manual = 'manual',
   DuplicateToken = 'duplicate-token',
@@ -101,11 +102,19 @@ export interface MinswapParams {}
 // eslint-disable-next-line
 export interface SpectrumParams {}
 
+/**
+ * TODO: fix lint error (an empty interface declaration)
+ * local:ergo/rosen-bridge/minimum-fee-job#36
+ */
+// eslint-disable-next-line
+export interface ErgExplorerParams {}
+
 export type PriceBackendParams =
   | CoinGeckoParams
   | CoinMarketCapParams
   | ManualParams
   | SpectrumParams
+  | ErgExplorerParams
   | DuplicateTokenParams
   | MinswapParams;
 
