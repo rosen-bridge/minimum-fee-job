@@ -21,6 +21,7 @@ import {
   getBinanceHeight,
   getBitcoinHeight,
   getCardanoHeight,
+  getDecredHeight,
   getDogeHeight,
   getErgoHeight,
   getEthereumHeight,
@@ -72,6 +73,7 @@ const main = async () => {
   chainHeights.set(Chains.BITCOIN_RUNES, chainHeights.get(Chains.BITCOIN)!);
   chainHeights.set(Chains.FIRO, await getFiroHeight());
   chainHeights.set(Chains.HANDSHAKE, await getHandshakeHeight());
+  chainHeights.set(Chains.DECRED, await getDecredHeight());
 
   // new config
   logger.info(`Generating new config`);
